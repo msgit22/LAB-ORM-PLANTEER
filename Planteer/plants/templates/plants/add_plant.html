@@ -41,7 +41,19 @@
             {% endfor %}
         </select>
     </div>
-
+        <div>
+        <label>Native countries</label>
+        <div class="country-options">
+            {% for country in countries %}
+            <label class="checkbox">
+                <input type="checkbox" name="countries" value="{{ country.id }}">
+                {{ country.name }}
+            </label>
+            {% empty %}
+            <p class="muted">No countries yet. <a href="{% url 'plants:new_country' %}">Add one</a>.</p>
+            {% endfor %}
+        </div>
+    </div>
     <label class="checkbox">
         <input type="checkbox" name="is_edible"> Is edible
     </label>

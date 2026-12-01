@@ -18,14 +18,9 @@
 {% if query %}
     <div class="plant-grid">
         {% for plant in plants %}
-        <a href="{% url 'plants:detail' plant.id %}" class="plant-card">
-            <img src="{{ plant.image.url }}" alt="{{ plant.name }}">
-            <h3>{{ plant.name }}</h3>
-            <p>{{ plant.about|truncatechars:60 }}</p>
-            <span class="category">{{ plant.get_category_display }}</span>
-        </a>
+            {% include "plants/plant_card.html" %}
         {% empty %}
-        <p class="muted">No plants found for "{{ query }}".</p>
+            <p class="muted">No plants found for "{{ query }}".</p>
         {% endfor %}
     </div>
 {% else %}

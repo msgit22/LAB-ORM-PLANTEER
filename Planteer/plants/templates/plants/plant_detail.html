@@ -16,6 +16,17 @@
         <p class="muted">{{ plant.get_category_display }}</p>
 
         <p class="detail-text">{{ plant.about }}</p>
+                <p><strong>Native to:</strong></p>
+        <div class="native-countries">
+            {% for country in plant.countries.all %}
+            <a href="{% url 'plants:country_plants' country.id %}" class="country-tag">
+                <img src="{{ country.flag.url }}" alt="{{ country.name }}">
+                {{ country.name }}
+            </a>
+            {% empty %}
+            <span class="muted">Not specified</span>
+            {% endfor %}
+        </div>
 
         <p><strong>Is Edible:</strong> {% if plant.is_edible %}Yes{% else %}No{% endif %}</p>
 
@@ -66,16 +77,11 @@
 <section class="related-section">
     <h2>Related Plants</h2>
 
-    <div class="plant-grid">
+        <div class="plant-grid">
         {% for related in related_plants %}
-        <a href="{% url 'plants:detail' related.id %}" class="plant-card">
-            <img src="{{ related.image.url }}" alt="{{ related.name }}">
-            <h3>{{ related.name }}</h3>
-            <p>{{ related.about|truncatechars:60 }}</p>
-            <span class="category">{{ related.get_category_display }}</span>
-        </a>
+            {% include "plants/plant_card.html" with plant=related %}
         {% empty %}
-        <p class="muted">No related plants found.</p>
+            <p class="muted">No related plants found.</p>
         {% endfor %}
     </div>
 </section>

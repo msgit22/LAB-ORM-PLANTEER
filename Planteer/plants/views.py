@@ -1,5 +1,5 @@
 from django.shortcuts import render, redirect, get_object_or_404
-from .models import Plant, Comment
+from .models import Plant, Comment, Country
 
 # Create your views here.
 
@@ -9,6 +9,7 @@ def all_plants_view(request):
 
     category = request.GET.get("category", "")
     is_edible = request.GET.get("is_edible", "")
+    country = request.GET.get("country", "")
 
     if category:
         plants = plants.filter(category=category)
@@ -18,18 +19,23 @@ def all_plants_view(request):
     elif is_edible == "false":
         plants = plants.filter(is_edible=False)
 
+    if country:
+        plants = plants.filter(countries__id=country)
+
     context = {
         "plants": plants,
         "categories": Plant.CategoryChoices.choices,
+        "countries": Country.objects.all().order_by("name"),
         "selected_category": category,
         "selected_edible": is_edible,
+        "selected_country": country,
     }
     return render(request, "plants/all_plants.html", context)
 
 
 def add_plant_view(request):
     if request.method == "POST":
-        Plant.objects.create(
+        plant = Plant.objects.create(
             name=request.POST["name"],
             about=request.POST["about"],
             used_for=request.POST["used_for"],
@@ -37,10 +43,14 @@ def add_plant_view(request):
             category=request.POST["category"],
             is_edible="is_edible" in request.POST,
         )
+        plant.countries.set(request.POST.getlist("countries"))
         return redirect("plants:all")
 
-    return render(request, "plants/add_plant.html", {"categories": Plant.CategoryChoices.choices})
-
+    context = {
+        "categories": Plant.CategoryChoices.choices,
+        "countries": Country.objects.all().order_by("name"),
+    }
+    return render(request, "plants/add_plant.html", context)
 
 def plant_detail_view(request, plant_id):
     plant = get_object_or_404(Plant, id=plant_id)
@@ -74,17 +84,20 @@ def update_plant_view(request, plant_id):
         plant.is_edible = "is_edible" in request.POST
 
         if "image" in request.FILES:
+            plant.image.delete(save=False)
             plant.image = request.FILES["image"]
 
         plant.save()
+        plant.countries.set(request.POST.getlist("countries"))
         return redirect("plants:detail", plant_id=plant.id)
 
     context = {
         "plant": plant,
         "categories": Plant.CategoryChoices.choices,
+        "countries": Country.objects.all().order_by("name"),
+        "selected_ids": list(plant.countries.values_list("id", flat=True)),
     }
     return render(request, "plants/update_plant.html", context)
-
 
 def delete_plant_view(request, plant_id):
     plant = get_object_or_404(Plant, id=plant_id)
@@ -107,3 +120,23 @@ def search_view(request):
         "query": query,
     }
     return render(request, "plants/search.html", context)
+
+def add_country_view(request):
+    if request.method == "POST":
+        Country.objects.create(
+            name=request.POST["name"],
+            flag=request.FILES["flag"],
+        )
+        return redirect("plants:new_country")
+
+    countries = Country.objects.all().order_by("name")
+    return render(request, "plants/add_country.html", {"countries": countries})
+
+def country_plants_view(request, country_id):
+    country = get_object_or_404(Country, id=country_id)
+    plants = country.plants.all().order_by("-created_at")
+
+    return render(request, "plants/country_plants.html", {
+        "country": country,
+        "plants": plants,
+    })

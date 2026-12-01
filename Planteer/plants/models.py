@@ -1,6 +1,14 @@
 from django.db import models
 
 # Create your models here.
+class Country(models.Model):
+    name = models.CharField(max_length=255)
+    flag = models.ImageField(upload_to="flags/")
+
+    def __str__(self):
+        return self.name
+
+
 class Plant(models.Model):
 
     class CategoryChoices(models.TextChoices):
@@ -16,6 +24,7 @@ class Plant(models.Model):
     image = models.ImageField(upload_to="images/")
     category = models.CharField(max_length=20, choices=CategoryChoices.choices)
     is_edible = models.BooleanField(default=False)
+    countries = models.ManyToManyField(Country, blank=True, related_name="plants")
     created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):

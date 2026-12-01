@@ -30,19 +30,24 @@
         </select>
     </div>
 
+        <div>
+        <label>Native to</label>
+        <select name="country">
+            <option value="">All</option>
+            {% for country in countries %}
+            <option value="{{ country.id }}" {% if selected_country == country.id|stringformat:"s" %}selected{% endif %}>{{ country.name }}</option>
+            {% endfor %}
+        </select>
+    </div>
+
     <button type="submit" class="btn">Filter</button>
 </form>
 
 <div class="plant-grid">
     {% for plant in plants %}
-    <a href="{% url 'plants:detail' plant.id %}" class="plant-card">
-        <img src="{{ plant.image.url }}" alt="{{ plant.name }}">
-        <h3>{{ plant.name }}</h3>
-        <p>{{ plant.about|truncatechars:60 }}</p>
-        <span class="category">{{ plant.get_category_display }}</span>
-    </a>
+        {% include "plants/plant_card.html" %}
     {% empty %}
-    <p class="muted">No plants found.</p>
+        <p class="muted">No plants found.</p>
     {% endfor %}
 </div>
 {% endblock %}

@@ -1,0 +1,23 @@
+{% extends "main/base.html" %}
+{% load static %}
+
+{% block title %}Planteer | Plants of {{ country.name }}{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/plants.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="country-header">
+    <img src="{{ country.flag.url }}" alt="{{ country.name }}">
+    <h1 class="page-title">Plants native to {{ country.name }}</h1>
+</div>
+
+<div class="plant-grid">
+    {% for plant in plants %}
+        {% include "plants/plant_card.html" %}
+    {% empty %}
+        <p class="muted">No plants are listed for {{ country.name }} yet.</p>
+    {% endfor %}
+</div>
+{% endblock %}

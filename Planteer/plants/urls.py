@@ -10,4 +10,6 @@ urlpatterns = [
     path("<int:plant_id>/update/", views.update_plant_view, name="update"),
     path("<int:plant_id>/delete/", views.delete_plant_view, name="delete"),
     path("search/", views.search_view, name="search"),
+    path("countries/new/", views.add_country_view, name="new_country"),
+    path("countries/<int:country_id>/", views.country_plants_view, name="country_plants"),
 ]
